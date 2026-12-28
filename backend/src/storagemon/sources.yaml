@@ -1,0 +1,45 @@
+# Synthetic, local data only. Replace this registry in a private working copy.
+districts:
+  - key: demo-district
+    name_ru: "Demo district"
+    sort_order: 1
+operators:
+  - key: demo-operator
+    name: "Sample Storage"
+sources:
+  - key: demo
+    adapter: fake
+    enabled: true
+    base_interval_min: 180
+    peak_interval_min: 90
+    params:
+      facilities:
+        - facility_key: demo-depot
+          complete_catalog: true
+          listings:
+            - external_id: unit-a
+              granularity: unit
+              name: "Demo A"
+              category: indoor_heated
+              size_m2: 5
+              price_nok: 500
+              status: available
+              available: true
+            - external_id: unit-b
+              granularity: unit
+              name: "Demo B"
+              category: indoor_heated
+              size_m2: 10
+              price_nok: 900
+              status: rented
+              available: false
+facilities:
+  - key: demo-depot
+    operator: demo-operator
+    source: demo
+    name: "Example depot"
+    district: demo-district
+    active: true
+    complete_catalog_hint: true
+    min_listings_expected: 1
+    capacity_units_known: 2

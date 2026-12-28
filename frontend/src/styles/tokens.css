@@ -1,0 +1,196 @@
+/*
+ * storagemon design tokens: "Calm precision".
+ *
+ * Dark is the default theme; light is selected with <html data-theme="light">.
+ * ThemeProvider (src/app/providers/ThemeProvider.tsx) always stamps the resolved theme on <html>,
+ * and an inline script in index.html does it before first paint.
+ *
+ * Neutrals are graphite/ink tinted toward the fjord hue (OKLCH hue 250). All text tokens were
+ * checked for WCAG AA: fg/fg-2/fg-3 >= 4.5:1 on canvas, surface and surface-2 in both themes;
+ * status colours >= 4.5:1 on their own "-soft" badge background. fg-4 (~3:1) is for disabled or
+ * placeholder text only, never for information.
+ *
+ * Chart categorical slots come from the dataviz reference palette, validated with
+ * validate_palette.js against these surfaces (light #fdfeff, dark #15191d): all hard gates pass.
+ * Light slots 3-5 sit below 3:1 on the surface, so every chart ships a legend + tooltip and pages
+ * provide a table view. Scatter/map-like charts ("all pairs") validate only for the first 3 slots.
+ *
+ * Use the Tailwind utilities generated in index.css (bg-surface, text-fg-2, border-line, ...),
+ * not these raw variables, unless you are inside SVG/JS (charts, map).
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces: canvas (page) < surface (cards) < surface-2 (raised, hover) < surface-3 (pressed, selected) */
+  --canvas: oklch(0.175 0.01 250);
+  --surface: oklch(0.21 0.011 250);
+  --surface-2: oklch(0.245 0.012 250);
+  --surface-3: oklch(0.285 0.013 250);
+  --inset: oklch(0.19 0.01 250);
+  --overlay: oklch(0.1 0.01 250 / 0.6);
+
+  /* lines */
+  --line: oklch(1 0 0 / 0.075);
+  --line-strong: oklch(1 0 0 / 0.13);
+  --ring: oklch(0.77 0.1 210 / 0.65);
+
+  /* text */
+  --fg: oklch(0.96 0.005 250);
+  --fg-2: oklch(0.81 0.01 250);
+  --fg-3: oklch(0.68 0.012 250);
+  --fg-4: oklch(0.54 0.012 250);
+
+  /* brand accent: fjord teal-blue */
+  --accent: oklch(0.77 0.1 210);
+  --accent-hover: oklch(0.82 0.095 210);
+  --on-accent: oklch(0.2 0.03 225);
+  --accent-soft: color-mix(in oklab, var(--accent) 16%, var(--surface));
+  --accent-line: color-mix(in oklab, var(--accent) 38%, transparent);
+
+  /* domain status (badges, markers, bars) */
+  --available: oklch(0.8 0.14 152);
+  /* 1–2px marks (sparkline strokes) antialias down to roughly half their flat contrast; the dark
+     --available already measures 5.5:1 as a stroke, so strong == base here. See the light override. */
+  --available-strong: var(--available);
+  --soldout: oklch(0.76 0.1 12);
+  --reserve: oklch(0.83 0.13 78);
+  --unknown: oklch(0.74 0.012 250);
+  --waitlist: oklch(0.78 0.1 295);
+  --danger: oklch(0.72 0.16 25);
+
+  --available-soft: color-mix(in oklab, var(--available) 16%, var(--surface));
+  /* Sold out is the state the owner most needs to see, so its empty meter track must out-weigh the
+     "unknown" dashed track. 16% measured 1.28:1 on the card and read as a failed render; 34% lands
+     at 1.87:1, still quiet but unmistakably a filled track. Rule: soldout > unknown, never reverse. */
+  --soldout-soft: color-mix(in oklab, var(--soldout) 34%, var(--surface));
+  --reserve-soft: color-mix(in oklab, var(--reserve) 16%, var(--surface));
+  --unknown-soft: color-mix(in oklab, var(--unknown) 14%, var(--surface));
+  --waitlist-soft: color-mix(in oklab, var(--waitlist) 16%, var(--surface));
+  --danger-soft: color-mix(in oklab, var(--danger) 16%, var(--surface));
+
+  --available-line: color-mix(in oklab, var(--available) 34%, transparent);
+  --soldout-line: color-mix(in oklab, var(--soldout) 34%, transparent);
+  --reserve-line: color-mix(in oklab, var(--reserve) 34%, transparent);
+  --unknown-line: color-mix(in oklab, var(--unknown) 28%, transparent);
+  --waitlist-line: color-mix(in oklab, var(--waitlist) 34%, transparent);
+  --danger-line: color-mix(in oklab, var(--danger) 40%, transparent);
+
+  /* charts (dataviz reference palette, dark steps) */
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #c98500;
+  --chart-5: #d55181;
+  /* Was #008300 — a second green, indistinguishable from --chart-3 when slots 3 and 6 plot together
+     (operators_3 vs operators_6 on /prices). Re-hued to a warm bronze found by sweeping
+     OKLCH for the best adjacent-pair separation that still clears the validator in BOTH themes
+     (normal ΔE 17.0, CVD ΔE 8.4, chroma floor, L band, 3:1 on surface). */
+  --chart-6: #b98749;
+  --chart-7: #9085e9;
+  --chart-8: #e66767;
+  --chart-muted: oklch(0.5 0.012 250);
+  --chart-grid: oklch(1 0 0 / 0.06);
+  --chart-axis: oklch(1 0 0 / 0.16);
+  --chart-surface: var(--surface);
+
+  /* elevation: only for things that float (popovers, dialogs, toasts) */
+  --shadow-raised: 0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 1px 2px 0 oklch(0 0 0 / 0.3);
+  --shadow-popover: 0 0 0 1px var(--line-strong), 0 12px 32px -8px oklch(0 0 0 / 0.55), 0 4px 10px -4px oklch(0 0 0 / 0.4);
+
+  /* skeleton shimmer */
+  --skeleton: oklch(1 0 0 / 0.05);
+  --skeleton-shine: oklch(1 0 0 / 0.09);
+
+  /* layout */
+  --sidebar-w: 15rem;
+  --header-h: 3.5rem;
+  --bottom-nav-h: 4rem;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --canvas: oklch(0.972 0.004 250);
+  --surface: oklch(0.997 0.002 250);
+  --surface-2: oklch(0.978 0.004 250);
+  --surface-3: oklch(0.948 0.006 250);
+  --inset: oklch(0.96 0.005 250);
+  --overlay: oklch(0.25 0.02 250 / 0.35);
+
+  --line: oklch(0.25 0.02 250 / 0.1);
+  --line-strong: oklch(0.25 0.02 250 / 0.17);
+  --ring: oklch(0.5 0.1 222 / 0.55);
+
+  --fg: oklch(0.235 0.015 250);
+  --fg-2: oklch(0.42 0.015 250);
+  --fg-3: oklch(0.52 0.014 250);
+  --fg-4: oklch(0.66 0.012 250);
+
+  --accent: oklch(0.5 0.1 222);
+  --accent-hover: oklch(0.45 0.1 222);
+  --on-accent: oklch(0.99 0.005 222);
+  --accent-soft: color-mix(in oklab, var(--accent) 10%, var(--surface));
+  --accent-line: color-mix(in oklab, var(--accent) 30%, transparent);
+
+  --available: oklch(0.5 0.13 152);
+  /* A 1.5px sparkline stroke in --available measured 3.14:1 against the card (dark: 5.47:1) because
+     antialiasing blends it toward the surface. This darker step is for 1–2px marks only; fills,
+     badges and text keep --available. */
+  --available-strong: oklch(0.42 0.15 152);
+  --soldout: oklch(0.51 0.14 15);
+  --reserve: oklch(0.52 0.115 62);
+  --unknown: oklch(0.51 0.012 250);
+  --waitlist: oklch(0.5 0.13 295);
+  --danger: oklch(0.51 0.18 27);
+
+  --available-soft: color-mix(in oklab, var(--available) 10%, var(--surface));
+  /* See the dark-theme note: 10% measured 1.15:1 on a #fdfeff card — invisible, and quieter than the
+     1.41:1 "нет данных" dotted track. 42% lands at 1.95:1 and restores soldout > unknown. */
+  --soldout-soft: color-mix(in oklab, var(--soldout) 42%, var(--surface));
+  --reserve-soft: color-mix(in oklab, var(--reserve) 10%, var(--surface));
+  --unknown-soft: color-mix(in oklab, var(--unknown) 9%, var(--surface));
+  --waitlist-soft: color-mix(in oklab, var(--waitlist) 10%, var(--surface));
+  --danger-soft: color-mix(in oklab, var(--danger) 10%, var(--surface));
+
+  --available-line: color-mix(in oklab, var(--available) 26%, transparent);
+  --soldout-line: color-mix(in oklab, var(--soldout) 26%, transparent);
+  --reserve-line: color-mix(in oklab, var(--reserve) 26%, transparent);
+  --unknown-line: color-mix(in oklab, var(--unknown) 22%, transparent);
+  --waitlist-line: color-mix(in oklab, var(--waitlist) 26%, transparent);
+  --danger-line: color-mix(in oklab, var(--danger) 30%, transparent);
+
+  /* charts (dataviz reference palette, light steps) */
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-6: #945f0e; /* see the dark note: bronze, no longer a second green */
+  --chart-7: #4a3aa7;
+  --chart-8: #e34948;
+  --chart-muted: oklch(0.78 0.01 250);
+  --chart-grid: oklch(0.25 0.02 250 / 0.08);
+  --chart-axis: oklch(0.25 0.02 250 / 0.2);
+  --chart-surface: var(--surface);
+
+  --shadow-raised: 0 1px 2px 0 oklch(0.25 0.02 250 / 0.06), 0 1px 1px 0 oklch(0.25 0.02 250 / 0.04);
+  --shadow-popover: 0 0 0 1px var(--line), 0 12px 32px -8px oklch(0.25 0.02 250 / 0.18), 0 4px 10px -4px oklch(0.25 0.02 250 / 0.1);
+
+  --skeleton: oklch(0.25 0.02 250 / 0.06);
+  --skeleton-shine: oklch(0.25 0.02 250 / 0.1);
+}
+
+/* No-JS fallback: follow the OS until ThemeProvider stamps data-theme. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --canvas: oklch(0.972 0.004 250);
+    --surface: oklch(0.997 0.002 250);
+    --fg: oklch(0.235 0.015 250);
+    --fg-2: oklch(0.42 0.015 250);
+    --fg-3: oklch(0.52 0.014 250);
+    --line: oklch(0.25 0.02 250 / 0.1);
+    --accent: oklch(0.5 0.1 222);
+  }
+}

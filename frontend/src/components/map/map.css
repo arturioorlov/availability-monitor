@@ -1,0 +1,204 @@
+/*
+ * FacilityMap chrome + markers. Scoped under .fm-root so these rules win over maplibre-gl.css
+ * regardless of stylesheet order.
+ */
+
+.fm-root .maplibregl-map,
+.fm-root.maplibregl-map {
+  font-family: var(--font-sans);
+  background: var(--inset);
+}
+
+/* ---------- controls ---------- */
+.fm-root .maplibregl-ctrl-group {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+  overflow: hidden;
+}
+.fm-root .maplibregl-ctrl-group button {
+  width: 32px;
+  height: 32px;
+}
+.fm-root .maplibregl-ctrl-group button + button {
+  border-top-color: var(--line);
+}
+.fm-root .maplibregl-ctrl-group button:not(:disabled):hover {
+  background-color: var(--surface-2);
+}
+:root[data-theme='dark'] .fm-root .maplibregl-ctrl button .maplibregl-ctrl-icon {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9);
+}
+
+/* ---------- attribution (compact) ---------- */
+.fm-root .maplibregl-ctrl-attrib {
+  background-color: color-mix(in oklab, var(--surface) 82%, transparent);
+  color: var(--fg-3);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.fm-root .maplibregl-ctrl-attrib a {
+  color: var(--fg-2);
+}
+.fm-root .maplibregl-ctrl-attrib.maplibregl-compact {
+  border-radius: 12px;
+}
+.fm-root .maplibregl-ctrl-attrib-button {
+  background-color: transparent;
+}
+:root[data-theme='dark'] .fm-root .maplibregl-ctrl-attrib-button {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* ---------- popup ---------- */
+.fm-root .maplibregl-popup {
+  z-index: 3;
+}
+.fm-root .maplibregl-popup-content {
+  background: var(--surface-2);
+  color: var(--fg);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-popover);
+  padding: 0;
+  animation: var(--animate-pop-in);
+}
+.fm-root .maplibregl-popup-anchor-bottom .maplibregl-popup-content,
+.fm-root .maplibregl-popup-anchor-bottom-left .maplibregl-popup-content,
+.fm-root .maplibregl-popup-anchor-bottom-right .maplibregl-popup-content {
+  transform-origin: bottom center;
+}
+.fm-root .maplibregl-popup-anchor-top .maplibregl-popup-content,
+.fm-root .maplibregl-popup-anchor-top-left .maplibregl-popup-content,
+.fm-root .maplibregl-popup-anchor-top-right .maplibregl-popup-content {
+  transform-origin: top center;
+}
+/* MapLibre draws the tail as a CSS border triangle; tint it per anchor so the popover is visibly
+   attached to its marker (it used to float ~30px away with no connector at all). */
+.fm-root .maplibregl-popup-tip {
+  display: block;
+  /* 10px reads as a connector even at a corner anchor, where the popup's 14px radius eats a smaller one */
+  border-width: 10px;
+}
+.fm-root .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.fm-root .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.fm-root .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: var(--surface-2);
+}
+.fm-root .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.fm-root .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.fm-root .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: var(--surface-2);
+}
+.fm-root .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--surface-2);
+}
+.fm-root .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--surface-2);
+}
+
+/* ---------- markers ---------- */
+/* The button is positioned by MapLibre with `transform`; only the inner .fm-pin may scale. */
+.fm-marker {
+  --fm-size: 24px;
+  --fm-color: var(--unknown);
+  position: relative;
+  width: var(--fm-size);
+  height: var(--fm-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 999px;
+  outline: none;
+}
+
+/* Markers measure 19–28px on a phone, well under the 44px thumb minimum, and the two rose markers
+   west of Example City overlap at default zoom. An invisible hit ring fixes the target without changing
+   a single pixel of the drawing. Touch only: on a mouse a 44px ring would steal hovers. */
+@media (pointer: coarse) {
+  .fm-marker::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(44px, var(--fm-size));
+    height: max(44px, var(--fm-size));
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+  }
+}
+.fm-marker[data-state='available'] {
+  --fm-color: var(--available);
+}
+.fm-marker[data-state='soldout'] {
+  --fm-color: var(--soldout);
+}
+.fm-marker[data-state='unknown'] {
+  --fm-color: var(--unknown);
+}
+.fm-pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--fm-color);
+  color: var(--surface);
+  border: 2px solid var(--surface);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--fm-color) 55%, transparent),
+    0 2px 8px -1px oklch(0 0 0 / 0.35);
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+.fm-marker[data-state='unknown'] .fm-pin {
+  background: color-mix(in oklab, var(--fm-color) 70%, var(--surface));
+}
+.fm-pin svg {
+  width: 56%;
+  height: 56%;
+  max-width: 14px;
+  max-height: 14px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fm-marker:hover .fm-pin {
+    transform: scale(1.1);
+  }
+}
+.fm-marker:active .fm-pin {
+  transform: scale(0.95);
+}
+.fm-marker:focus-visible .fm-pin,
+.fm-marker[data-selected='true'] .fm-pin {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent),
+    0 2px 8px -1px oklch(0 0 0 / 0.35);
+}
+.fm-marker[data-selected='true'] {
+  z-index: 2;
+}
+
+/* ---------- cluster badge ---------- */
+/* Several facilities within CLUSTER_PX: a ring split by state + the count. */
+.fm-marker[data-cluster='true'] .fm-pin {
+  background: var(--fm-ring, var(--unknown));
+  color: var(--fg);
+}
+.fm-marker[data-cluster='true'] .fm-pin::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 999px;
+  background: var(--surface);
+}
+.fm-count {
+  position: relative;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}

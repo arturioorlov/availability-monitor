@@ -1,0 +1,258 @@
+@import '@fontsource-variable/geist/wght.css';
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* `dark:` variant follows the resolved theme stamped by ThemeProvider (prefer tokens over dark:). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Token -> utility mapping. Examples:
+ *   bg-canvas bg-surface bg-surface-2 bg-surface-3 bg-inset
+ *   text-fg text-fg-2 text-fg-3 text-fg-4   border-line border-line-strong
+ *   bg-accent text-accent text-on-accent bg-accent-soft border-accent-line
+ *   text-available bg-available-soft border-available-line (same for soldout/reserve/unknown/waitlist/danger)
+ *   shadow-raised shadow-popover   rounded-lg (10px) rounded-xl (14px)   text-kpi
+ */
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-inset: var(--inset);
+  --color-overlay: var(--overlay);
+
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ring: var(--ring);
+
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-fg-4: var(--fg-4);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+
+  --color-available: var(--available);
+  --color-available-strong: var(--available-strong);
+  --color-soldout: var(--soldout);
+  --color-reserve: var(--reserve);
+  --color-unknown: var(--unknown);
+  --color-waitlist: var(--waitlist);
+  --color-danger: var(--danger);
+  --color-available-soft: var(--available-soft);
+  --color-soldout-soft: var(--soldout-soft);
+  --color-reserve-soft: var(--reserve-soft);
+  --color-unknown-soft: var(--unknown-soft);
+  --color-waitlist-soft: var(--waitlist-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-available-line: var(--available-line);
+  --color-soldout-line: var(--soldout-line);
+  --color-reserve-line: var(--reserve-line);
+  --color-unknown-line: var(--unknown-line);
+  --color-waitlist-line: var(--waitlist-line);
+  --color-danger-line: var(--danger-line);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-chart-muted: var(--chart-muted);
+
+  --shadow-raised: var(--shadow-raised);
+  --shadow-popover: var(--shadow-popover);
+}
+
+@theme {
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-kpi: 1.875rem;
+  --text-kpi--line-height: 2.25rem;
+  --text-kpi--letter-spacing: -0.025em;
+  --text-kpi--font-weight: 600;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --animate-page-in: page-in 260ms var(--ease-out) both;
+  --animate-fade-in: fade-in 160ms var(--ease-out) both;
+  --animate-fade-out: fade-out 120ms ease both;
+  --animate-pop-in: pop-in 160ms var(--ease-out) both;
+  --animate-pop-out: pop-out 110ms ease both;
+  --animate-dialog-in: dialog-in 200ms var(--ease-out) both;
+  --animate-dialog-out: dialog-out 140ms ease both;
+  --animate-sheet-in-right: sheet-in-right 280ms var(--ease-drawer) both;
+  --animate-sheet-out-right: sheet-out-right 200ms var(--ease-drawer) both;
+  --animate-sheet-in-bottom: sheet-in-bottom 300ms var(--ease-drawer) both;
+  --animate-sheet-out-bottom: sheet-out-bottom 200ms var(--ease-drawer) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-spin-fast: spin 0.7s linear infinite;
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+
+  /* ends on `transform: none` so the page wrapper is not a containing block for position:fixed children */
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes pop-out {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.98); }
+  }
+  /* dialogs are centred with the `translate` property; these keyframes only use `transform` */
+  @keyframes dialog-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes dialog-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: scale(0.98); }
+  }
+  @keyframes sheet-in-right {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes sheet-out-right {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+  }
+  @keyframes sheet-in-bottom {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes sheet-out-bottom {
+    from { transform: translateY(0); }
+    to { transform: translateY(100%); }
+  }
+  @keyframes shimmer {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+}
+
+/* Figures: tabular numerals (spec: "tabular numbers for all figures"). Tailwind's `tabular-nums` works too. */
+@utility num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Visually quiet scrollbars on inner scroll areas. */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* Hide scrollbar but keep scrolling (horizontal chip rows on mobile). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Focus ring used by every interactive primitive. */
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Press feedback for buttons and pressable cards. */
+@utility pressable {
+  transition-property: transform, background-color, color, border-color, box-shadow, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--canvas);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+    background-color: var(--canvas);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'cv11' 1;
+  }
+  :root[data-theme='dark'] body {
+    line-height: 1.5;
+  }
+  ::selection {
+    background-color: color-mix(in oklab, var(--accent) 35%, transparent);
+  }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator {
+    opacity: 0.6;
+    cursor: pointer;
+  }
+  :root[data-theme='dark'] input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+}
+
+/* Reduced motion: keep fades (they aid comprehension), drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-shimmer {
+    animation: none !important;
+  }
+}
+
+/* MapLibre chrome and facility markers are styled in src/components/map/map.css (loaded with the map chunk). */
